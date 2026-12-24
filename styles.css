@@ -1,0 +1,136 @@
+:root {
+  --bg: #0b1020;
+  --fg: #f5f7ff;
+  --accent: #c41e3a;
+  --gold: #ffd700;
+  --snow: #ffffff;
+  --red: #c41e3a;
+  --green: #165b33;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, .title { font-family: "Mountains of Christmas", cursive; }
+
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#snow { z-index: 1; }
+#tree { z-index: 2; }
+#fx { z-index: 3; }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(11,16,32,0.85);
+  z-index: 10;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.overlay.hidden { display: none; }
+
+.intro-card, .reveal-card {
+  text-align: center;
+  padding: 24px;
+}
+
+.btn, .fab {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--fg);
+  font-size: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.fab {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  right: calc(16px + env(safe-area-inset-right));
+  z-index: 20;
+  border-radius: 50%;
+}
+
+.share {
+  position: fixed;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 20;
+}
+
+.app { position: relative; z-index: 4; padding: 16px; }
+
+@media (max-width: 479px) {
+  .intro-card h1 { font-size: 2rem; }
+}
+@media (min-width: 480px) {
+  .intro-card h1 { font-size: 2.5rem; }
+}
+@media (min-width: 768px) {
+  .intro-card h1 { font-size: 3.5rem; }
+}
+@media (min-width: 1024px) {
+  .intro-card h1 { font-size: 4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.present { display:inline-block; margin:8px; padding:16px; font-size:2rem; cursor:pointer; border:2px solid var(--gold); border-radius:12px; transition:transform .2s; }
+.present:hover { transform:translateY(-8px); }
+.present.opened { opacity:.7; }
+.present-msg { display:none; font-size:.9rem; }
+.present-msg.show { display:block; }
+.presents { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+
+.interactive { display:grid; gap:12px; max-width:600px; margin:24px auto; }
+.palette { display:flex; flex-wrap:wrap; gap:6px; }
+.ornament-item { width:28px; height:28px; border-radius:50%; cursor:grab; display:flex; align-items:center; justify-content:center; color:#000; }
+.slots { display:flex; flex-wrap:wrap; gap:6px; min-height:40px; border:1px dashed var(--gold); padding:8px; border-radius:8px; }
+.placed-ornament { width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+
+.gift-box { display:inline-block; margin:8px; padding:20px; font-size:2rem; cursor:pointer; border:2px solid var(--accent); border-radius:12px; }
+.gift-box.shaking { animation:shake .6s; }
+.gift-box.opened { background:rgba(255,255,255,.1); }
+.fortune { font-size:.85rem; margin-top:6px; }
+
+.hidden { display:none; }
+.toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#000; color:#fff; padding:10px 16px; border-radius:8px; opacity:0; transition:opacity .3s; z-index:10000; }
+.toast.show { opacity:1; }
+
+.badge { position:fixed; top:12px; right:12px; background:var(--gold); color:#000; padding:6px 10px; border-radius:8px; z-index:1000; font-weight:700; }
+.reveal-title { font-size:clamp(2rem,8vw,5rem); font-weight:900; background:linear-gradient(#ffd700,#fff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.reveal-sub { opacity:.9; }
+
+.sleigh { pointer-events:none; }
+.finale-text { font-family:"Mountains of Christmas",cursive; }
+
+[data-theme="winter"] { --accent:#1e90ff; --gold:#ffffff; --bg:#0a1630; }
+[data-theme="cozy"] { --accent:#ff9f0a; --gold:#ffb347; --bg:#2b1810; }
