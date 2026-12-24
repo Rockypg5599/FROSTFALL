@@ -4,7 +4,12 @@ export function initPresents() {
   document.querySelectorAll('.present').forEach((p) => {
     p.addEventListener('click', () => {
       if (p.classList.contains('opened')) return;
-      p.classList.add('opened');
+      p.classList.add('opened','unwrap');
+      // add ribbon element for curl
+      if (!p.querySelector('.ribbon')) {
+        const r = document.createElement('span'); r.className='ribbon'; r.textContent='🎀'; r.style.cssText='position:absolute;inset:0;pointer-events:none;';
+        p.style.position='relative'; p.appendChild(r);
+      }
       const msg = p.dataset.msg || 'A gift for you!';
       const m = p.querySelector('.present-msg');
       if (m) { m.textContent = msg; m.classList.add('show'); }

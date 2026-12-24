@@ -134,3 +134,44 @@ canvas {
 
 [data-theme="winter"] { --accent:#1e90ff; --gold:#ffffff; --bg:#0a1630; }
 [data-theme="cozy"] { --accent:#ff9f0a; --gold:#ffb347; --bg:#2b1810; }
+
+/* ===== Christmas polish animations ===== */
+.garland { position: fixed; top: 0; left: 0; width: 100%; pointer-events: none; z-index: 5; }
+.lights-string { position: fixed; top: 12px; left: 0; width: 100%; display: flex; justify-content: space-around; pointer-events: none; z-index: 6; }
+.light-bulb { width: 12px; height: 18px; border-radius: 50% 50% 40% 40%; animation: twinkle 1.6s ease-in-out infinite alternate; box-shadow: 0 0 8px currentColor; }
+.light-bulb.red { color: #ff5252; background: #ff5252; }
+.light-bulb.green { color: #4caf50; background: #4caf50; animation-delay: .3s; }
+.light-bulb.gold { color: #ffd700; background: #ffd700; animation-delay: .6s; }
+.light-bulb.blue { color: #64b5f6; background: #64b5f6; animation-delay: .9s; }
+
+@keyframes twinkle { 0% { opacity: .4; transform: scale(.85); } 100% { opacity: 1; transform: scale(1.15); } }
+
+.shimmer-text {
+  background: linear-gradient(90deg, #ffd700, #fff, #ffd700);
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  animation: shimmer 3s linear infinite;
+}
+@keyframes shimmer { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
+
+.present.unwrap { animation: unwrap .6s cubic-bezier(.34,1.56,.64,1) forwards; }
+.present.unwrap .ribbon { animation: ribbon-curl .7s ease-out forwards; }
+@keyframes unwrap { 0% { transform: scale(1) rotate(0); } 40% { transform: scale(1.15) rotate(-6deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes ribbon-curl { 0% { transform: rotate(0) scaleX(1); } 100% { transform: rotate(120deg) scaleX(0); opacity: 0; } }
+
+.sleigh { animation: sleigh-fly 6s linear forwards; }
+@keyframes sleigh-fly { 0% { transform: translateX(-25vw) translateY(0); } 25% { transform: translateX(25vw) translateY(-40px); } 50% { transform: translateX(50vw) translateY(0); } 75% { transform: translateX(75vw) translateY(-30px); } 100% { transform: translateX(125vw) translateY(0); } }
+
+/* parallax layers */
+.parallax-layer { will-change: transform; transition: transform .1s linear; }
+
+/* springy micro-interactions */
+.btn, .fab, .present, .gift-box { transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s; }
+.btn:active, .fab:active, .present:active, .gift-box:active { transform: scale(.92); }
+.btn:hover, .fab:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(196,30,58,.4); }
+
+@media (prefers-reduced-motion: reduce) {
+  .light-bulb, .shimmer-text, .present.unwrap, .sleigh { animation: none !important; }
+  .parallax-layer { transition: none !important; }
+}

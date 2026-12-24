@@ -1,21 +1,28 @@
 import { State } from './utils/state.js';
 import { Bus } from './utils/bus.js';
 import { initSnow } from './scenes/snow.js';
+import { initTree3D } from './scenes/tree3d.js';
 import { initPresents } from './scenes/presents.js';
 import { initReveal } from './scenes/reveal.js';
 import { initMusic } from './scenes/music.js';
 import { initEggs } from './scenes/eggs.js';
 import { initInteractive } from './scenes/interactive.js';
 import { initFinale } from './scenes/finale.js';
+import { initPolish } from './scenes/polish.js';
+import { initShaders, runShaderLoop } from './scenes/shaders.js';
 
 State.init();
+const shaders = initShaders();
+runShaderLoop(shaders);
 initSnow();
+initTree3D(document.getElementById('tree')).catch((e) => { console.warn('tree3d failed', e); });
 initPresents();
 initReveal();
 initMusic();
 initEggs();
 initInteractive();
 initFinale();
+initPolish();
 
 window.ChristmasApp = window.ChristmasApp || {};
 window.ChristmasApp.launchFirework = (x,y) => {};
