@@ -33,8 +33,8 @@ export function initIntro(container, onDone) {
     title.textContent = 'Merry Christmas';
     title.style.position = 'absolute';
     title.style.left = '50%';
-    title.style.top = '50%';
-    title.style.transform = 'translate(-50%, -50%)';
+    title.style.top = '8%';
+    title.style.transform = 'translate(-50%, 0)';
     title.style.fontSize = 'clamp(2.5rem, 8vw, 6rem)';
     title.style.fontWeight = '700';
     title.style.color = '#fff';
@@ -100,16 +100,20 @@ export function initIntro(container, onDone) {
     bg.position.z = -20;
     scene.add(bg);
 
-    // tree
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(3, 8, 32), new THREE.MeshStandardMaterial({ color: 0x0b6623, emissive: 0x052e16, emissiveIntensity: 0.4 }));
-    cone.position.y = 3;
-    scene.add(cone);
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.5,1.6,16), new THREE.MeshStandardMaterial({ color: 0x4a2c17 }));
-    trunk.position.y = -1.2;
-    scene.add(trunk);
-    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.6), new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffd700, emissiveIntensity: 1.5 }));
-    star.position.y = 7.2;
-    scene.add(star);
+    // layered foliage cones
+    const foliageMat = new THREE.MeshStandardMaterial({ color: 0x0b6623, roughness:0.9, metalness:0.05, emissive:0x052e16, emissiveIntensity:0.3 });
+    const layers = [{r:3.2,h:2.6,y:1.3},{r:2.6,h:2.4,y:3.0},{r:2.0,h:2.2,y:4.6},{r:1.4,h:2.0,y:6.0},{r:0.8,h:1.6,y:7.2}];
+    layers.forEach(l=>{
+      const c = new THREE.Mesh(new THREE.ConeGeometry(l.r,l.h,40), foliageMat);
+      c.position.y = l.y; c.castShadow=true; c.receiveShadow=true; scene.add(c);
+      // snow cap
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(l.r*0.92,0.35,40), new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.6}));
+      cap.position.y = l.y + l.h/2 -0.1; scene.add(cap);
+    });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.6,1.8,16), new THREE.MeshStandardMaterial({ color: 0x4a2c17, roughness:0.9 }));
+    trunk.position.y = -0.9; trunk.castShadow=true; scene.add(trunk);
+    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.7,0), new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffd700, emissiveIntensity: 2.0, metalness:0.8, roughness:0.2 }));
+    star.position.y = 8.2; scene.add(star);
 
     // lights
     const ambient = new THREE.AmbientLight(0xffffff, 0.3);
@@ -120,7 +124,7 @@ export function initIntro(container, onDone) {
     // glowing ornaments
     const ornColors = [0xc41e3a,0xffd700,0xc0c0c0,0x1e90ff];
     const sg = new THREE.SphereGeometry(0.15,12,12);
-    for (let i=0;i<40;i++){
+    for (let i=0;i<120;i++){
       const y = 0.5 + Math.random()*6;
       const r = (3 - y*0.35)*0.8;
       const a = Math.random()*Math.PI*2;

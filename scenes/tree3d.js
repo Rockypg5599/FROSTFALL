@@ -55,6 +55,7 @@ export async function initTree3D(canvas) {
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   // lights
   const ambient = new THREE.AmbientLight(0xffffff, 0.4);
@@ -69,33 +70,31 @@ export async function initTree3D(canvas) {
   point3.position.set(4, 3, -3);
   scene.add(point3);
 
-  // tree cone
-  const coneGeo = new THREE.ConeGeometry(3.2, 7, 32);
-  const coneMat = new THREE.MeshStandardMaterial({ color: 0x0b6623, roughness: 0.8, metalness: 0.1 });
-  const treeMesh = new THREE.Mesh(coneGeo, coneMat);
-  treeMesh.position.y = 3.5;
-  treeMesh.castShadow = true;
-  scene.add(treeMesh);
-
+  // layered foliage cones
+  const foliageMat = new THREE.MeshStandardMaterial({ color: 0x0b6623, roughness:0.9, metalness:0.05, emissive:0x052e16, emissiveIntensity:0.25 });
+  const layers = [{r:3.4,h:2.4,y:1.2},{r:2.8,h:2.3,y:2.9},{r:2.2,h:2.2,y:4.5},{r:1.6,h:2.0,y:6.0},{r:1.0,h:1.8,y:7.3}];
+  layers.forEach(l=>{
+    const c = new THREE.Mesh(new THREE.ConeGeometry(l.r,l.h,48), foliageMat);
+    c.position.y = l.y; c.castShadow=true; c.receiveShadow=true; scene.add(c);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(l.r*0.9,0.3,48), new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.5,metalness:0.0}));
+    cap.position.y = l.y + l.h/2 -0.05; scene.add(cap);
+  });
   // trunk
-  const trunkGeo = new THREE.CylinderGeometry(0.35, 0.5, 1.4, 16);
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a2c17 });
+  const trunkGeo = new THREE.CylinderGeometry(0.4, 0.6, 1.6, 16);
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a2c17, roughness:0.9 });
   const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-  trunk.position.y = -0.7;
-  scene.add(trunk);
-
-  // star on top
-  const starGeo = new THREE.OctahedronGeometry(0.5, 0);
-  const starMat = new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffd700, emissiveIntensity: 1.2 });
+  trunk.position.y = -0.8; trunk.castShadow=true; scene.add(trunk);
+  // star
+  const starGeo = new THREE.OctahedronGeometry(0.6, 0);
+  const starMat = new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffd700, emissiveIntensity: 2.0, metalness:0.8, roughness:0.2 });
   const star = new THREE.Mesh(starGeo, starMat);
-  star.position.y = 7.2;
-  scene.add(star);
+  star.position.y = 8.4; scene.add(star);
 
   // ornaments InstancedMesh
   const ornColors = [0xc41e3a, 0xffd700, 0xc0c0c0, 0x1e90ff, 0x228b22, 0x6b21a8, 0xff9f0a, 0xffffff];
   const sphereGeo = new THREE.SphereGeometry(0.18, 16, 16);
   const ornMat = new THREE.MeshStandardMaterial({ metalness: 0.6, roughness: 0.3 });
-  const count = 60;
+  const count = 150;
   const instanced = new THREE.InstancedMesh(sphereGeo, ornMat, count);
   instanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const dummy = new THREE.Object3D();
@@ -167,7 +166,7 @@ export async function initTree3D(canvas) {
     raf = requestAnimationFrame(animate);
     const t = performance.now() * 0.001;
     star.rotation.y += reduced ? 0 : 0.02;
-    star.position.y = 7.2 + Math.sin(t * 2) * 0.1;
+    star.position.y = 8.4 + Math.sin(t * 2) * 0.1;
     // snow fall
     const arr = snowGeo.attributes.position.array;
     for (let i = 0; i < snowCount; i++) {
