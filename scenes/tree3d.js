@@ -19,11 +19,9 @@ export async function initTree3D(canvas) {
   // Hide original 2D canvas (keep as fallback target)
   if (canvas) canvas.style.display = 'none';
 
-  let THREE, OrbitControls;
+  let THREE;
   try {
     THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-    const oc = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js');
-    OrbitControls = oc.OrbitControls;
   } catch (e) {
     console.warn('Three.js load failed, falling back to 2D', e);
     glCanvas.remove();
@@ -129,16 +127,6 @@ export async function initTree3D(canvas) {
   const snow = new THREE.Points(snowGeo, snowMat);
   scene.add(snow);
 
-  // orbit controls
-  const controls = new OrbitControls(camera, glCanvas);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.08;
-  controls.minDistance = 6;
-  controls.maxDistance = 22;
-  controls.target.set(0, 3, 0);
-  controls.autoRotate = true;
-  controls.autoRotateSpeed = 0.6;
-
   // 3D ornament carousel (ring of ornaments around base)
   const carouselGroup = new THREE.Group();
   carouselGroup.position.y = 0.2;
@@ -175,7 +163,15 @@ export async function initTree3D(canvas) {
     }
     snowGeo.attributes.position.needsUpdate = true;
     carouselGroup.rotation.y += reduced ? 0 : 0.005;
-    controls.update();
+    // manual camera orbit (replaces OrbitControls)
+    if (!reduced) {
+      const angle = performance.now() * 0.0006;
+      const radius = 12;
+      camera.position.x = Math.sin(angle) * radius;
+      camera.position.z = Math.cos(angle) * radius;
+      camera.position.y = 4;
+      camera.lookAt(0, 3, 0);
+    }
     renderer.render(scene, camera);
   }
   animate();
@@ -187,7 +183,7 @@ export async function initTree3D(canvas) {
   });
 
   window.ChristmasApp = window.ChristmasApp || {};
-  window.ChristmasApp.tree3d = { scene, camera, renderer, controls };
+  window.ChristmasApp.tree3d = { scene, camera, renderer };
 
   return { scene, renderer };
 }
