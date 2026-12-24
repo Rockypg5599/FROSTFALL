@@ -1,6 +1,7 @@
 import { State } from './utils/state.js';
 import { Bus } from './utils/bus.js';
 import { initSnow } from './scenes/snow.js';
+import { initIntro } from './scenes/intro.js';
 import { initTree3D } from './scenes/tree3d.js';
 import { initPresents } from './scenes/presents.js';
 import { initReveal } from './scenes/reveal.js';
@@ -12,6 +13,8 @@ import { initPolish } from './scenes/polish.js';
 import { initShaders, runShaderLoop } from './scenes/shaders.js';
 
 State.init();
+initIntro(document.getElementById('intro-overlay'));
+
 const shaders = initShaders();
 runShaderLoop(shaders);
 initSnow();
